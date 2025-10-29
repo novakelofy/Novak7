@@ -1,0 +1,219 @@
+/* styles.css — Hacker Dark Theme
+   Neon green, monospace, "matrix"/code rain background, glitch accents.
+   Use with index.html, checker.html, script.js, checker.js
+*/
+
+/* Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;600;800&display=swap');
+
+:root{
+  --bg:#05060a;
+  --panel:#071018;
+  --neon:#00ff88;
+  --neon-2:#4cffb6;
+  --muted:rgba(255,255,255,0.06);
+  --glass:rgba(255,255,255,0.03);
+  --text:#dffcf0;
+  --sub:rgba(223,252,240,0.55);
+  --danger:#ff6b6b;
+  --radius:12px;
+  --shadow:0 18px 60px rgba(0,0,0,0.7);
+  --mono: 'Share Tech Mono', monospace;
+}
+
+/* Base */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background-color:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow-y:auto;
+  -webkit-font-feature-settings: "liga" 0;
+}
+
+/* matrix/code rain background */
+.bg-rain {
+  position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+  background: linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.45));
+}
+.rain {
+  position:absolute; inset:0;
+  background-image: linear-gradient(transparent 60%, rgba(0,0,0,0.25)), radial-gradient(circle at 50% 50%, rgba(0,255,136,0.03), transparent 20%);
+  mix-blend-mode:screen;
+  opacity:0.8;
+  filter:blur(6px);
+  animation: drift 30s linear infinite;
+}
+@keyframes drift{ from{transform:translateY(0)} to{transform:translateY(-20%)} }
+
+/* subtle scrolling code columns */
+.code-col{
+  position:fixed; top:0; bottom:0; width:160px; pointer-events:none; color:rgba(0,255,140,0.06);
+  font-family:var(--mono); font-size:12px; line-height:14px;
+  overflow:hidden; white-space:nowrap;
+}
+.code-col.left{ left:0; transform:translateX(-8px); }
+.code-col.right{ right:0; transform:translateX(8px); opacity:0.65; }
+.code-scroll{ position:absolute; top:100%; animation: scrollUp 26s linear infinite; }
+@keyframes scrollUp { to { transform: translateY(-220%); } }
+
+/* container */
+.container{
+  max-width:1100px; margin:64px auto; padding:24px; position:relative; z-index:2;
+  display:grid; grid-template-columns: 1fr 420px; gap:28px;
+}
+@media (max-width:980px){ .container{ grid-template-columns:1fr; margin:36px auto; } }
+
+/* hero */
+.hero{
+  border-radius:var(--radius);
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+  box-shadow:var(--shadow);
+  border:1px solid var(--glass);
+  padding:28px;
+  min-height:380px; position:relative; overflow:hidden;
+}
+.title{
+  font-family:var(--mono);
+  font-weight:700; font-size:26px; color:var(--neon); margin:0 0 6px 0;
+  letter-spacing:0.02em;
+}
+.subtitle{ color:var(--sub); margin:0 0 18px 0; font-size:14px; }
+
+/* optional matrix animated overlay (pure CSS visual) */
+.matrix-wrap{ position: absolute; inset:0; z-index:0; pointer-events:none; opacity:0.08; }
+.matrix { width:100%; height:100%; background-image: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.1)); }
+
+/* cc mock */
+.cc-mock{
+  margin-top:12px;
+  width:100%; max-width:420px;
+  height:200px; border-radius:12px; padding:18px;
+  background: linear-gradient(135deg, rgba(0,0,0,0.55), rgba(2,6,10,0.25));
+  border:1px solid rgba(0,255,140,0.06);
+  display:flex; flex-direction:column; justify-content:space-between;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+  position:relative;
+}
+
+/* CHIP with icon.png — place icon.png in same folder or adjust url() */
+.cc-mock .chip{
+  width:56px;
+  height:40px;
+  border-radius:6px;
+  /* image on top + subtle gradient background */
+  background-image:
+    url('icon.png'),
+    linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  background-repeat: no-repeat, no-repeat;
+  background-position: center, center;
+  background-size: 70%, cover;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.02),
+    0 6px 18px rgba(0,0,0,0.6),
+    0 0 8px rgba(0,255,136,0.05);
+  border: 1px solid rgba(16,224,124,0.06);
+  display:inline-block;
+}
+
+/* If image fails, the gradient provides fallback */
+.kv{ display:flex; justify-content:space-between; align-items:center; color:var(--sub); font-family:var(--mono); }
+
+/* generator card */
+.generator-card{
+  padding:20px; border-radius:14px; background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+  border:1px solid rgba(255,255,255,0.03); box-shadow:var(--shadow); min-height:360px;
+  display:flex; flex-direction:column; gap:12px;
+}
+.card-head{ display:flex; align-items:center; gap:12px; }
+.badge{ width:44px;height:44px;border-radius:10px;
+  background:linear-gradient(135deg, rgba(0,255,136,0.12), rgba(76,255,182,0.06));
+  display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--neon); }
+
+/* inputs */
+.input, .select {
+  background:transparent; border:1px solid rgba(255,255,255,0.04);
+  padding:12px 14px; border-radius:10px; color:var(--text);
+  font-family:var(--mono); letter-spacing:0.02em; font-size:14px;
+  min-width:180px;
+}
+.input::placeholder{ color:rgba(223,252,240,0.25); }
+.controls{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+
+/* result area */
+.result{ margin-top:auto; padding:14px; border-radius:10px; background:linear-gradient(180deg, rgba(0,0,0,0.3), rgba(0,0,0,0.2)); border:1px solid rgba(255,255,255,0.02); }
+.result .line{ display:flex; justify-content:space-between; align-items:center; font-weight:600; color:var(--sub); }
+.result .value{ font-weight:800; color:var(--neon); font-family:var(--mono); }
+
+/* results list */
+#resultsPanel{ margin-top:10px; }
+.result-row{ display:flex; justify-content:space-between; align-items:center; padding:10px; border-radius:8px; margin-bottom:8px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02)); border:1px solid rgba(255,255,255,0.03); }
+.result-row div:first-child{ font-family:var(--mono); color:var(--text); }
+.result-row small{ color:var(--sub); font-size:12px; }
+
+/* main generate button (inside card) hidden because we use floating */
+.btn-generate{
+  appearance:none; border:0; cursor:pointer; padding:12px 16px; font-weight:800; border-radius:10px;
+  background:linear-gradient(90deg, rgba(0,255,136,0.12), rgba(76,255,182,0.08));
+  color:var(--neon); box-shadow: 0 8px 24px rgba(0,255,136,0.05); font-family:var(--mono);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.btn-generate:hover{ transform:translateY(-4px); box-shadow:0 18px 40px rgba(0,255,136,0.08); }
+
+/* floating action button */
+.floating-btn{
+  position:fixed; right:26px; bottom:26px; z-index:999;
+  width:72px; height:72px; border-radius:18px; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.3)); border:1px solid rgba(255,255,255,0.03);
+  box-shadow:0 22px 60px rgba(0,0,0,0.7); cursor:pointer; backdrop-filter: blur(6px);
+}
+.floating-btn .inner{ width:56px; height:56px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:900;
+  background:linear-gradient(90deg, var(--neon), var(--neon-2)); color:#02120a; font-family:var(--mono);
+  animation: floaty 3s ease-in-out infinite; }
+@keyframes floaty { 0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)} }
+
+/* glitch accent for headings */
+.glitch {
+  color:var(--neon);
+  position:relative;
+}
+.glitch::before, .glitch::after{
+  content:attr(data-text);
+  position:absolute; left:0; top:0; width:100%;
+  opacity:0.7;
+  clip-path: polygon(0 0, 100% 0, 100% 33%, 0 33%);
+}
+.glitch::before{ transform:translate(2px,-1px); color:var(--neon-2); mix-blend-mode:screen; animation: glitch1 2.2s infinite; }
+.glitch::after{ transform:translate(-2px,1px); color:#66ffd0; mix-blend-mode:screen; animation: glitch2 2.6s infinite; }
+@keyframes glitch1 { 20%{clip-path:polygon(0 0,100% 0,100% 20%,0 20%)} 40%{clip-path:polygon(0 60%,100% 60%,100% 100%,0 100%)} }
+@keyframes glitch2 { 10%{clip-path:polygon(0 30%,100% 30%,100% 50%,0 50%)} 50%{clip-path:polygon(0 0,100% 0,100% 10%,0 10%)} }
+
+/* note */
+.note{ font-size:12px; color:var(--sub); font-family:Inter; }
+
+/* reveals */
+.reveal{ opacity:0; transform:translateY(12px); transition: all 420ms cubic-bezier(.2,.9,.3,1); }
+.reveal.is-visible{ opacity:1; transform:none; }
+
+/* small responsive */
+@media (max-width:520px){
+  .container{ padding:12px; }
+  .floating-btn{ right:12px; bottom:12px; width:64px; height:64px; }
+  .floating-btn .inner{ width:48px; height:48px; border-radius:10px; }
+  .cc-mock{ height:auto; padding:14px; }
+}
+
+/* subtle scanline/glitch */
+@keyframes scanline{0%{background-position:0 0}100%{background-position:0 40px}}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(transparent 94%, rgba(0,255,136,0.02) 96%);opacity:0.06;mix-blend-mode:overlay;z-index:1}
+
+/* small hover */
+a.nav-btn:hover, .btn-outline:hover{transform:translateY(-4px);transition:transform 160ms}
+
+/* focus styles for accessibility */
+.input:focus, .btn-generate:focus, .nav-btn:focus{outline:2px solid rgba(16,224,124,0.12);outline-offset:2px}

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Generator Card — 7 Community</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- decorative bg -->
+  <div class="bg-rain"><div class="rain"></div></div>
+
+  <!-- left code columns -->
+  <div class="code-col left" aria-hidden="true">
+    <div class="code-scroll">
+      <pre>
+01010100 01110010 01100001 01100011 01101011
+7c 45 3a 2f 2f 64 61 74 61
+4a 61 76 61 53 63 72 69 70 74
+      </pre>
+      <pre>
+7368 6f 72 74 63 75 74 73 00
+6d 61 74 72 69 78 2e 72 75 6e
+      </pre>
+    </div>
+  </div>
+
+  <div class="code-col right" aria-hidden="true">
+    <div class="code-scroll">
+      <pre>
+echo "init sequence"
+netstat -an | grep ESTABLISHED
+ssh-keygen -t rsa -b 4096
+      </pre>
+    </div>
+  </div>
+
+  <div class="container">
+    <section class="hero reveal">
+      <h1 class="title glitch" data-text="Novak7">Novak7</h1>
+      <p class="subtitle">Insira BIN para gerar cartões fictícios.</p>
+
+      <div class="cc-mock">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="chip"></div>
+          <small style="color:var(--sub);font-family:Share Tech Mono">Checker ON - @nov4k7</small>
+        </div>
+        <div style="margin-top:8px" class="kv"><span style="color:var(--sub)">Número</span><span id="cc-number">XXXX XXXX XXXX XXXX</span></div>
+        <div class="kv"><span style="color:var(--sub)">Validade</span><span id="cc-exp">MM/AA</span></div>
+        <div class="kv"><span style="color:var(--sub)">CVV</span><span id="cc-cvv">XXX</span></div>
+      </div>
+    </section>
+
+    <section class="generator-card reveal">
+      <div class="card-head">
+        <div class="badge">⌁</div>
+        <h2 style="margin:0;font-family:Share Tech Mono">Gerar por BIN</h2>
+      </div>
+
+      <div class="controls" style="margin-top:6px">
+        <input id="binInput" class="input" placeholder="BIN (ex: 45717360)" autocomplete="off">
+        <input id="amount" class="input" type="number" placeholder="Qtd" min="1" max="50" value="3">
+      </div>
+
+      <div class="result" style="margin-top:8px">
+        <div class="line">
+          <span style="font-family:Share Tech Mono">Última BIN</span>
+          <span class="value" id="lastBin">—</span>
+        </div>
+      </div>
+
+      <!-- painel onde seu script.js insere os .result-row -->
+      <div id="resultsPanel"></div>
+
+      <!-- botão para baixar .txt -->
+      <div class="controls" style="margin-top:10px; gap:8px;">
+        <button id="downloadTxt" class="btn-generate" title="Baixar resultados em .txt">Baixar .txt</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- top-right: go to checker -->
+  <header style="position:fixed; top:18px; right:22px; z-index:999;">
+    <a href="https://wallet.payate.com/card/ccn1/" class="btn-generate" style="display:inline-flex; align-items:center; gap:10px; padding:10px 14px; font-family:Share Tech Mono;">
+      CHECKER
+    </a>
+  </header>
+
+  <!-- floating generate button -->
+  <button class="floating-btn" id="generateBtn" aria-label="Gerar cartões">
+    <div class="inner">⚙</div>
+  </button>
+
+  <!-- seu gerador principal (presumido já criado) -->
+  <script src="script.js"></script>
+
+  <!-- Script: Baixar .txt (coleta linhas visíveis e baixa como arquivo) -->
+  <script>
+    (function () {
+      const downloadBtn = document.getElementById('downloadTxt');
+
+      function collectResultLines() {
+        // seleciona linhas geradas (tanto em #resultsBody quanto em #resultsPanel)
+        const rows = Array.from(document.querySelectorAll('#resultsBody .result-row, #resultsPanel .result-row'));
+        if (!rows.length) return [];
+
+        const lines = rows.map(r => {
+          // tenta extrair número e meta (compatível com script.js fornecido antes)
+          const numEl = r.querySelector('div > div');
+          const metaEl = r.querySelector('div > div + div');
+
+          const numText = numEl ? numEl.textContent.replace(/\s+/g, '') : (r.textContent || '').replace(/\s+/g, '');
+          const metaText = metaEl ? metaEl.textContent : '';
+
+          const m = metaText.match(/(\d{2}\/\d{2}).*CVV\s*(\d{3,4})/);
+          const expiry = m ? m[1] : 'MM/AA';
+          const cvv = m ? m[2] : (metaText.match(/CVV[:\s]*([0-9]{3,4})/) ? RegExp.$1 : '000');
+
+          return `${numText}|${expiry}|${cvv}`;
+        });
+
+        return lines;
+      }
+
+      function downloadTextFile(filename, text) {
+        const blob = new Blob([text], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      if (downloadBtn) {
+        downloadBtn.addEventListener('click', function () {
+          const lines = collectResultLines();
+          if (!lines.length) {
+            alert('Nenhum resultado para baixar.');
+            return;
+          }
+          const filename = `cards_${Date.now()}.txt`;
+          downloadTextFile(filename, lines.join('\n'));
+        });
+      }
+    })();
+  </script>
+
+  <!-- Bloqueio de teclado e clique direito (com notificação estilizada) -->
+  <script>
+    (function() {
+      function createNotify() {
+        let n = document.getElementById('blockNotify');
+        if (n) return n;
+        n = document.createElement('div');
+        n.id = 'blockNotify';
+        n.style.position = 'fixed';
+        n.style.top = '20px';
+        n.style.left = '50%';
+        n.style.transform = 'translateX(-50%)';
+        n.style.zIndex = 99999;
+        n.style.padding = '10px 16px';
+        n.style.borderRadius = '8px';
+        n.style.background = 'linear-gradient(90deg, rgba(0,0,0,0.6), rgba(0,0,0,0.35))';
+        n.style.border = '1px solid rgba(0,255,136,0.12)';
+        n.style.color = 'var(--neon, #00ff88)';
+        n.style.fontFamily = "'Share Tech Mono', monospace";
+        n.style.letterSpacing = '0.03em';
+        n.style.boxShadow = '0 6px 30px rgba(0,0,0,0.6)';
+        n.style.opacity = '0';
+        n.style.transition = 'opacity 260ms ease, transform 260ms ease';
+        document.body.appendChild(n);
+        return n;
+      }
+
+      function showNotify(msg) {
+        const n = createNotify();
+        n.textContent = msg;
+        n.style.opacity = '1';
+        n.style.transform = 'translateX(-50%) translateY(0)';
+        clearTimeout(n._t);
+        n._t = setTimeout(() => {
+          n.style.opacity = '0';
+          n.style.transform = 'translateX(-50%) translateY(-8px)';
+        }, 1600);
+      }
+
+      document.addEventListener('keydown', function(e) {
+        const key = e.key || e.code || '';
+        const ctrl = e.ctrlKey || e.metaKey;
+        const shift = e.shiftKey;
+
+        if (
+          (ctrl && (key === 's' || key === 'S')) ||
+          (ctrl && (key === 'u' || key === 'U')) ||
+          (ctrl && shift && (key === 'I' || key === 'i')) ||
+          (ctrl && shift && (key === 'J' || key === 'j')) ||
+          (key === 'F12')
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          showNotify('Ação bloqueada — acesso ao código desativado.');
+          return false;
+        }
+      }, { capture: true });
+
+      document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        showNotify('Clique direito desativado.');
+        return false;
+      });
+    })();
+  </script>
+</body>
+</html>
